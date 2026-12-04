@@ -13,42 +13,18 @@ from PySide6.QtCore import (QAbstractTableModel, QModelIndex, QObject, QRunnable
                             QSortFilterProxyModel, QStandardPaths, Qt, QThreadPool, QTimer, QUrl, Signal)
 from PySide6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QDialog,
-    QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow,
-    QMenu, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSplitter,
+    QDialogButtonBox, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow,
+    QMenu, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
     QStyle, QTabWidget, QTableView, QTableWidget, QTableWidgetItem, QTextBrowser,
-    QToolButton, QVBoxLayout, QWidget)
+    QToolButton, QVBoxLayout)
 
+from .workspace_ui import STYLE, install_workspace
 from .tsk_backend import (TOOLS, Cancelled, Job, Reader, ViewerError, atomic_file, console_text,
                           discover, guard_destination, report, tool_directory)
 
 
 APP_DIR = Path(__file__).resolve().parent
 TSK_DOWNLOAD = "https://www.sleuthkit.org/sleuthkit/download.php"
-STYLE = """
-QWidget {color:#1e3640; font-family:'Microsoft YaHei UI','Segoe UI'; font-size:10pt;}
-QMainWindow, QDialog, QWidget#canvas {background:#eff3f4;}
-QFrame#toolbar {background:#16353c; border:0;}
-QLabel#brand {color:white; font-size:20pt; font-weight:700; letter-spacing:1px;}
-QLabel#brandSub {color:#b9d6d7;}
-QPushButton, QToolButton, QComboBox, QLineEdit {border:1px solid #bdcdd0; border-radius:5px; background:white; padding:5px 9px; min-height:18px;}
-QPushButton:hover, QToolButton:hover {background:#eaf5f3; border-color:#689c97;}
-QPushButton:disabled, QToolButton:disabled, QLineEdit:disabled, QComboBox:disabled {color:#93a4a8; background:#f1f4f4;}
-QPushButton#primary {background:#00766c; color:white; border-color:#00766c; font-weight:600;}
-QPushButton#primary:hover {background:#006357;}
-QLineEdit:focus, QComboBox:focus {border-color:#00766c;}
-QFrame#panel {background:white; border:1px solid #cfdadb; border-radius:8px;}
-QLabel#section {font-size:14pt; font-weight:650;}
-QLabel#muted {color:#536c73;}
-QTableView, QTableWidget {border:0; background:white; alternate-background-color:#f7f9fa; selection-background-color:#d4eee8; selection-color:#123c36; gridline-color:#e6eded;}
-QHeaderView::section {background:#f0f5f5; border:0; border-bottom:1px solid #d3dede; padding:6px; color:#4e666b; text-align:left;}
-QTabWidget::pane {border:1px solid #d4dfdf; background:white;}
-QTabBar::tab {padding:6px 12px; color:#536c73; background:#eff4f4; margin-right:3px;}
-QTabBar::tab:selected {color:#006a60; background:white; border-bottom:2px solid #008578;}
-QPlainTextEdit, QTextBrowser {border:0; background:white; selection-background-color:#b4ded5;}
-QSplitter::handle {background:transparent;}
-QProgressBar {border:0; background:#d9e4e2; max-height:4px;}
-QProgressBar::chunk {background:#008679;}
-"""
 
 
 def label(text="", style=""):
@@ -78,15 +54,6 @@ def row(*items):
         else:
             layout.addWidget(obj)
     return layout
-
-
-def panel():
-    widget = QFrame()
-    widget.setObjectName("panel")
-    layout = QVBoxLayout(widget)
-    layout.setContentsMargins(14, 12, 14, 12)
-    layout.setSpacing(9)
-    return widget, layout
 
 
 def fixed_text():
@@ -289,51 +256,21 @@ class Window(QMainWindow):
             QTimer.singleShot(0, lambda: self.open_image(last_image))
 
     def build(self):
-        canvas = QWidget()
-        canvas.setObjectName("canvas")
-        self.setCentralWidget(canvas)
-        base = QVBoxLayout(canvas)
-        base.setContentsMargins(0, 0, 0, 8)
-        base.setSpacing(0)
-        bar = QFrame()
-        bar.setObjectName("toolbar")
-        head = row(label("MacViewer", "brand"), label("APFS 扩展属性查看器", "brandSub"), None,
-                   button("配置 TSK…", self.choose_tools), button("打开镜像…", self.choose_image, True))
-        head.setContentsMargins(18, 10, 18, 10)
-        bar.setLayout(head)
-        base.addWidget(bar)
-        body = QVBoxLayout()
-        body.setContentsMargins(14, 11, 14, 0)
-        body.setSpacing(9)
-        base.addLayout(body, 1)
         self.source = QLineEdit()
         self.source.setReadOnly(True)
         self.source.setPlaceholderText("选择 E01 或包含 APFS 容器的磁盘镜像")
         self.volbox = QComboBox()
         self.volbox.setMinimumWidth(175)
         self.volbox.currentIndexChanged.connect(self.select_volume)
-        body.addLayout(row(label("镜像"), (self.source, 5), label("APFS 卷"), (self.volbox, 2)))
         self.notice = label("", "muted")
         self.notice.setWordWrap(True)
         self.notice.hide()
-        body.addWidget(self.notice)
-        split = QSplitter(Qt.Orientation.Horizontal)
-        split.setHandleWidth(8)
-        split.setChildrenCollapsible(False)
-        body.addWidget(split, 1)
-        self.left, left = panel()
-        self.right, right = panel()
-        split.addWidget(self.left)
-        split.addWidget(self.right)
-        split.setSizes([525, 625])
         self.count = label("", "muted")
-        left.addLayout(row(label("文件目录", "section"), None, self.count))
         self.up = button("上一级", self.up_level)
         self.address = QLineEdit("/")
         self.address.setPlaceholderText("输入镜像内的完整路径")
         self.address.returnPressed.connect(self.go_address)
         self.go = button("前往", self.go_address)
-        left.addLayout(row(self.up, (self.address, 1), self.go))
         self.filter = QLineEdit()
         self.filter.setPlaceholderText("按文件名筛选")
         self.filter.setClearButtonEnabled(True)
@@ -342,7 +279,6 @@ class Window(QMainWindow):
         self.recursive.setToolTip("在当前目录和全部子目录中按文件名查找；从 / 开始可搜索整个卷。")
         self.back = button("返回目录", self.exit_search)
         self.back.hide()
-        left.addLayout(row((self.filter, 1), self.recursive, self.back))
         self.files = QTableView()
         table_style(self.files)
         self.model = Files(self.style())
@@ -355,7 +291,6 @@ class Window(QMainWindow):
         self.files.setColumnWidth(1, 83)
         self.files.selectionModel().currentRowChanged.connect(self.select_entry)
         self.files.doubleClicked.connect(self.open_entry)
-        left.addWidget(self.files, 1)
 
         self.export = QToolButton()
         self.export.setText("导出")
@@ -369,11 +304,9 @@ class Window(QMainWindow):
                 self.raw_action = action
         self.export.setMenu(menu)
         self.detail_title = label("扩展属性", "section")
-        right.addLayout(row((self.detail_title, 1), self.export))
         self.file_path = label("", "muted")
         self.file_path.setWordWrap(True)
         self.file_path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        right.addWidget(self.file_path)
         self.attrs = QTableWidget(0, 2)
         table_style(self.attrs)
         self.attrs.setHorizontalHeaderLabels(["属性名", "字节"])
@@ -389,13 +322,6 @@ class Window(QMainWindow):
         self.tabs.addTab(self.decoded, "字段解读")
         self.tabs.addTab(self.raw, "原始字节")
         self.tabs.addTab(self.istat, "istat 原文")
-        detail_split = QSplitter(Qt.Orientation.Vertical)
-        detail_split.setChildrenCollapsible(False)
-        detail_split.setHandleWidth(7)
-        detail_split.addWidget(self.attrs)
-        detail_split.addWidget(self.tabs)
-        detail_split.setSizes([160, 380])
-        right.addWidget(detail_split, 1)
         self.status = label("打开镜像后可浏览 APFS 卷。", "muted")
         self.status.setWordWrap(True)
         self.progress = QProgressBar()
@@ -405,8 +331,11 @@ class Window(QMainWindow):
         self.progress.hide()
         self.cancel_button = button("取消", self.cancel_clicked)
         self.cancel_button.hide()
-        body.addLayout(row((self.status, 1), self.progress, self.cancel_button,
-                           button("命令记录", self.show_log)))
+        install_workspace(
+            self, configure=button("配置 TSK…", self.choose_tools),
+            open_image=button("打开镜像…", self.choose_image, True),
+            log=button("命令记录", self.show_log),
+        )
         self.log_dialog = QDialog(self)
         self.log_dialog.setWindowTitle("TSK 命令记录")
         self.log_dialog.resize(900, 510)
