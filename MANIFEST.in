@@ -1,0 +1,2 @@
+include start.cmd THIRD_PARTY.md
+recursive-include tests *.py
