@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QSizePolicy,
     QSplitter,
+    QStyledItemDelegate,
     QVBoxLayout,
     QWidget,
 )
@@ -44,7 +45,8 @@ QFrame#toolbar QLineEdit, QFrame#toolbar QComboBox { background: #121E29; color:
 QFrame#toolbar QLineEdit:focus, QFrame#toolbar QComboBox:focus { border-color: #14B8A6; }
 QComboBox { padding-right: 24px; }
 QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; width: 22px; border: none; }
-QComboBox QAbstractItemView { background: #FFFFFF; color: #1E293B; border: 1px solid #CBD5E1; selection-background-color: #0D9488; selection-color: #FFFFFF; outline: none; }
+QComboBox#volumeSelector QAbstractItemView { background: #FFFFFF; color: #000000; border: 1px solid #CBD5E1; selection-background-color: #CCFBF1; selection-color: #000000; outline: none; }
+QComboBox#volumeSelector QAbstractItemView::item { padding: 3px 6px; }
 QCheckBox { color: #334155; spacing: 6px; }
 QCheckBox:disabled { color: #94A3B8; }
 QTableView, QTableWidget { background: #FFFFFF; alternate-background-color: #F3F6F8; color: #1E293B; border: 1px solid #DCE3EB; border-radius: 4px; gridline-color: #EEF2F6; selection-background-color: #0D9488; selection-color: #FFFFFF; outline: none; }
@@ -123,6 +125,9 @@ def install_workspace(w, configure, open_image, log):
     _wrap(w.file_path, "pathBox")
 
     w.source.setMinimumWidth(140)
+    w.volbox.setObjectName("volumeSelector")
+    # The default menu delegate takes text colors from the dark toolbar combo.
+    w.volbox.setItemDelegate(QStyledItemDelegate(w.volbox))
     w.volbox.setMinimumWidth(140)
     w.volbox.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
     w.volbox.setMinimumContentsLength(14)
