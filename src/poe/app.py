@@ -23,6 +23,7 @@ from .tsk_backend import (TOOLS, Cancelled, Job, Reader, ViewerError, atomic_fil
                           discover, guard_destination, report, tool_directory)
 
 
+APP_NAME = "POE - Property Observer for Evidence"
 APP_DIR = Path(__file__).resolve().parent
 TSK_DOWNLOAD = "https://www.sleuthkit.org/sleuthkit/download.php"
 
@@ -180,7 +181,7 @@ def hexdump(data):
 
 def user_settings():
     data = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)
-    return QSettings(str(Path(data) / "MacViewer" / "settings.ini"), QSettings.Format.IniFormat)
+    return QSettings(str(Path(data) / "POE" / "settings.ini"), QSettings.Format.IniFormat)
 
 
 class ToolSettings(QDialog):
@@ -243,7 +244,7 @@ class Window(QMainWindow):
         self.signals = Signals()
         self.signals.finished.connect(self.finished)
         self.signals.logged.connect(self.log)
-        self.setWindowTitle("MacViewer · APFS 扩展属性查看器")
+        self.setWindowTitle(APP_NAME)
         self.resize(1200, 800)
         self.setMinimumSize(850, 580)
         self.build()
@@ -690,9 +691,10 @@ class Window(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("MacViewer")
+    app.setApplicationName("POE")
+    app.setApplicationDisplayName(APP_NAME)
     app.setStyle("Fusion")
-    app.setWindowIcon(QIcon(str(APP_DIR / "macviewer.ico")))
+    app.setWindowIcon(QIcon(str(APP_DIR / "poe.ico")))
     app.setStyleSheet(STYLE)
     window = Window()
     window.show()

@@ -1,6 +1,8 @@
-# MacViewer
+# POE - Property Observer for Evidence
 
-在 Windows 上浏览磁盘镜像中的 APFS 卷，读取文件的 macOS 扩展属性。选中一个文件即可查看 `com.apple.quarantine` 的原文、设置属性的应用、时间和事件 UUID，也能查看下载来源网址和下载时间。MacViewer 只读调用 The Sleuth Kit（TSK）。
+<img src="src/poe/poe.png" width="72" height="72" alt="POE">
+
+在 Windows 上浏览磁盘镜像中的 APFS 卷，读取文件的 macOS 扩展属性。选中一个文件即可查看 `com.apple.quarantine` 的原文、设置属性的应用、时间和事件 UUID，也能查看下载来源网址和下载时间。POE 只读调用 The Sleuth Kit（TSK）。
 
 ## 快速开始
 
@@ -9,7 +11,7 @@
 3. 点击 **配置 TSK**。已有 TSK 时，点 **浏览** 选择本机解压目录或它的 `bin` 子目录，再点 **验证并保存**。尚未安装时，点同一窗口的 **TSK 官方下载页**，下载并完整解压 Windows 发行包。已验证版本为 **4.14.0**。
 4. 点击 **打开镜像**，选择 E01 的第一段或含 APFS 的原始磁盘镜像。切换到所需卷，在左侧双击目录、单击文件，右侧即显示该文件的属性。
 
-启动器也可以从带有空格或中文的目录运行。TSK 位置和上次浏览位置按 Windows 用户保存在本机应用数据目录 `MacViewer/settings.ini`。全新安装从空白界面开始。
+启动器也可以从带有空格或中文的目录运行。TSK 位置和上次浏览位置按 Windows 用户保存在本机应用数据目录 `POE/settings.ini`。全新安装从空白界面开始。
 
 ## 查看与导出
 
@@ -28,10 +30,10 @@
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\macviewer.exe
+.\.venv\Scripts\poe.exe
 ```
 
-如果已下载本项目的 wheel，将上面的 `pip install .` 换成 `pip install 路径\macviewer_apfs-0.1.0-py3-none-any.whl`。也可在同一环境中用 `python -m macviewer` 启动。
+如果已下载本项目的 wheel，将上面的 `pip install .` 换成 `pip install 路径\poe_evidence-0.1.0-py3-none-any.whl`。也可在同一环境中用 `python -m poe` 启动。
 
 ## 开发与打包
 

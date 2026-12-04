@@ -18,12 +18,12 @@ if not errorlevel 1 goto launch
 if errorlevel 1 goto failed
 :launch
 set "PYTHONPATH=%CD%\src"
-start "" ".venv\Scripts\pythonw.exe" -m macviewer
+start "" ".venv\Scripts\pythonw.exe" -m poe
 if errorlevel 1 goto failed
 popd
 exit /b 0
 :failed
-echo MacViewer could not start. Check that Python 3.10-3.14 x64 is installed.
+echo POE could not start. Check that Python 3.10-3.14 x64 is installed.
 pause
 popd
 exit /b 1

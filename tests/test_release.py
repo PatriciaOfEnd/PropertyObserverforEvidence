@@ -10,8 +10,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QDialog
 
-from macviewer.app import ToolSettings, Window
-from macviewer.tsk_backend import TOOLS, ViewerError, decode_attr, tool_directory
+from poe.app import ToolSettings, Window
+from poe.tsk_backend import TOOLS, ViewerError, decode_attr, tool_directory
 
 
 class PublicInstallation(unittest.TestCase):
@@ -44,9 +44,9 @@ class PublicInstallation(unittest.TestCase):
         dialog.accept()
         self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
 
-        with patch("macviewer.app.ToolSettings", return_value=dialog), \
+        with patch("poe.app.ToolSettings", return_value=dialog), \
              patch.object(dialog, "exec", return_value=QDialog.DialogCode.Accepted), \
-             patch("macviewer.app.Job.run", return_value=(b"The Sleuth Kit ver 4.14.0", 0, "")) as run, \
+             patch("poe.app.Job.run", return_value=(b"The Sleuth Kit ver 4.14.0", 0, "")) as run, \
              patch.object(self.window, "open_image") as opened:
             pending = str(self.root / "selected-image.E01")
             self.window.configure_tools(pending)

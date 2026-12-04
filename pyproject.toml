@@ -3,9 +3,9 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "macviewer-apfs"
+name = "poe-evidence"
 version = "0.1.0"
-description = "Windows GUI for inspecting APFS extended attributes with The Sleuth Kit"
+description = "POE - Property Observer for Evidence. Windows GUI for inspecting APFS extended attributes with The Sleuth Kit"
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
 license = "MIT"
@@ -18,10 +18,10 @@ classifiers = [
 ]
 
 [project.gui-scripts]
-macviewer = "macviewer.app:main"
+poe = "poe.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-macviewer = ["macviewer.ico"]
+poe = ["poe.ico", "poe.svg", "poe.png"]
