@@ -1,6 +1,6 @@
 # 第三方软件
 
-POE 自身的代码、图标和文档采用 [MIT 许可证](LICENSE)。本项目按 Python 源码和 wheel 发布。
+POE 的代码、图标和文档采用 [MIT 许可证](LICENSE)。
 
 ## The Sleuth Kit
 

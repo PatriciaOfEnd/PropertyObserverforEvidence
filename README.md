@@ -2,30 +2,21 @@
 
 <img src="src/poe/poe.png" width="72" height="72" alt="POE">
 
-在 Windows 上浏览磁盘镜像中的 APFS 卷，读取文件的 macOS 扩展属性。选中一个文件即可查看 `com.apple.quarantine` 的原文、设置属性的应用、时间和事件 UUID，也能查看下载来源网址和下载时间。POE 只读调用 The Sleuth Kit（TSK）。
+POE 是 Windows 上的 macOS 文件扩展属性查看器。它通过 The Sleuth Kit（TSK）以只读方式打开磁盘镜像中的 APFS 卷。调查下载文件时，可以直接在原卷中查看哪个应用设置了隔离标记、文件来自哪个网址，以及 macOS 记录的下载时间。
 
 ## 快速开始
 
-1. 准备 64 位 Windows 和 64 位 Python 3.10–3.14。下载本仓库的源代码并解压。
-2. 双击 **start.cmd**。首次启动会在项目目录创建 `.venv` 并通过 pip 安装图形界面依赖，需要联网。安装完成后即可离线使用。
-3. 点击 **配置 TSK**。已有 TSK 时，点 **浏览** 选择本机解压目录或它的 `bin` 子目录，再点 **验证并保存**。尚未安装时，点同一窗口的 **TSK 官方下载页**，下载并完整解压 Windows 发行包。已验证版本为 **4.14.0**。
-4. 点击 **打开镜像**，选择 E01 的第一段或含 APFS 的原始磁盘镜像。切换到所需卷，在左侧双击目录、单击文件，右侧即显示该文件的属性。
+1. 在 64 位 Windows 上安装 64 位 Python 3.10–3.14。从本仓库的 **Code → Download ZIP** 下载源码并解压。
+2. 双击 `start.cmd`。首次启动需要联网安装依赖，之后可以离线分析镜像。
+3. 点击 **配置 TSK**。如果还没有 TSK，可在该窗口打开 **TSK 官方下载页**，下载并完整解压 Windows 版（例如 4.14.0）。点击 **浏览**，选择解压目录或其中的 `bin` 目录，再点 **验证并保存**。
+4. 点击 **打开镜像**，选择包含 APFS 卷的原始磁盘镜像，或选择分段镜像的第一段（`.E01`）。在右上角选择卷，双击目录进入，单击文件查看扩展属性。加密卷需先解锁到 TSK 可读取的状态。
 
-启动器也可以从带有空格或中文的目录运行。TSK 位置和上次浏览位置按 Windows 用户保存在本机应用数据目录 `POE/settings.ini`。全新安装从空白界面开始。
+POE 会在当前 Windows 用户的本地应用数据目录中保存 TSK 位置、上次打开的镜像路径和卷内浏览位置，配置文件为 `POE/settings.ini`。
 
-## 查看与导出
+<details>
+<summary>用 PowerShell 从源码安装和启动</summary>
 
-- **定位文件**：在地址栏粘贴镜像中的完整路径。输入文件名可筛选当前目录，「搜索子目录」可递归查找，支持取消，最多显示 500 个匹配。
-- **隔离属性**：展示 agent、标志位、UTC 时间、UTC+08:00 时间和事件 UUID。agent 记录设置隔离属性的应用。判断具体下载或编辑行为时可结合来源网址及相应应用的活动记录。
-- **来源与时间**：解析 `com.apple.metadata:kMDItemWhereFroms` 和 `com.apple.metadata:kMDItemDownloadedDate` 的 plist。其他属性按格式显示 plist、UTF-8 文本或十六进制。
-- **复核**：「istat 原文」可核对文件 inode、属性编号与字节数。「命令记录」显示实际调用、退出码和错误信息。TSK 对卷列表返回部分结果时，界面会标注。
-- **导出**：JSON 包含镜像路径、卷、inode、读取命令、解读和已读取属性的原始 Base64。另可导出 CSV 或指定属性的完整字节。
-
-单属性自动预览上限为 1 MiB，每个文件累计 4 MiB。超出预览范围的属性可单独导出，按 `istat` 声明的长度校验。当前支持 TSK 可直接读取的 APFS 卷，未提供加密卷解锁。
-
-## 使用 wheel 或从源码安装
-
-在项目目录运行以下 PowerShell 命令，即可安装到虚拟环境并启动。
+在解压后的项目目录运行以下命令。
 
 ```powershell
 py -3 -m venv .venv
@@ -33,16 +24,32 @@ py -3 -m venv .venv
 .\.venv\Scripts\poe.exe
 ```
 
-如果已下载本项目的 wheel，将上面的 `pip install .` 换成 `pip install 路径\poe_evidence-0.1.0-py3-none-any.whl`。也可在同一环境中用 `python -m poe` 启动。
+</details>
 
-## 开发与打包
+## 查看下载文件的来源
 
-在已准备的虚拟环境中执行：
+在 macOS 数据卷中打开 `/Users/<用户名>/Downloads/`，选中要调查的文件。已知文件在卷内的完整路径时，可将路径粘贴到地址栏并按回车。只知道文件名时，输入名称可筛选当前目录，点击 **搜索子目录** 可一并查找下级目录，最多显示 500 个匹配项。
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e . build
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -m build
-```
+在右侧属性列表中选中一项，打开 **字段解读**。下载文件可能保留以下属性。
 
-`dist/` 下的 wheel 与源码包可作为 GitHub Release 附件。测试使用临时目录与合成数据，无需证据镜像。项目代码采用 MIT 许可证；外部 TSK、Qt for Python 的条款见[第三方说明](THIRD_PARTY.md)。
+| 扩展属性 | 可以核对的信息 |
+| --- | --- |
+| `com.apple.quarantine` | 设置隔离标记的应用（agent）、标志位，以及属性中记录的时间和事件 UUID。时间同时显示为 UTC 和 UTC+08:00。 |
+| `com.apple.metadata:kMDItemWhereFroms` | 文件记录的来源网址，可能有多个。 |
+| `com.apple.metadata:kMDItemDownloadedDate` | 系统记录的下载时间，以 UTC 显示。 |
+
+例如，调查一个 `.dmg` 安装包由哪个浏览器下载时，先查看 `com.apple.quarantine` 的 agent，再用来源网址和时间匹配该浏览器的下载记录。
+
+## 复核与导出
+
+用 **原始字节** 查看选中属性的十六进制预览，用 **istat 原文** 核对文件 inode、属性编号和字节数。**命令记录** 中可以查看 POE 实际执行的 TSK 命令、退出码和错误信息。
+
+在 **导出** 菜单中按用途选择格式。
+
+- **JSON** 保存当前文件的完整报告，包含镜像与卷信息、文件路径、inode、读取命令、字段解读，以及已读取属性的原始字节（Base64 编码）。
+- **CSV** 将当前文件的属性按行列出，方便在表格中查看或比较。
+- **所选属性的原始字节** 将单项属性完整保存为 `.bin`。自动读取上限为单项 1 MiB、每个文件合计 4 MiB。超过上限时可用此选项单独提取，POE 会核对导出长度与 `istat` 记录的字节数。
+
+## 许可证
+
+POE 采用 [MIT 许可证](LICENSE)。TSK 和 Qt for Python 的许可条款见[第三方说明](THIRD_PARTY.md)。
